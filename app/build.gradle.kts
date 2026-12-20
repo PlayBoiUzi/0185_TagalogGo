@@ -41,6 +41,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            val debugApiUrl = localProps.getProperty("API_BASE_URL", "http://10.0.2.2:3000/")
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
+        }
         release {
             optimization {
                 enable = false

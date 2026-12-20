@@ -1,0 +1,551 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Darurat",
+      "icon_key": "emergency",
+      "sort_order": 1
+    },
+    {
+      "id": 2,
+      "name": "Salam",
+      "icon_key": "greetings",
+      "sort_order": 2
+    },
+    {
+      "id": 3,
+      "name": "Perkenalan",
+      "icon_key": "intro",
+      "sort_order": 3
+    },
+    {
+      "id": 4,
+      "name": "Transportasi",
+      "icon_key": "transport",
+      "sort_order": 4
+    },
+    {
+      "id": 5,
+      "name": "Belanja",
+      "icon_key": "shopping",
+      "sort_order": 5
+    },
+    {
+      "id": 6,
+      "name": "Makanan dan Minuman",
+      "icon_key": "food",
+      "sort_order": 6
+    }
+  ],
+  "phrases": [
+    {
+      "id": 101,
+      "category_id": 1,
+      "indonesian_text": "Tolong! Bantu saya!",
+      "tagalog_text": "Tulong! Tulungan po ninyo ako!",
+      "note": "Seruan darurat mendesak; 'po' menjaga kesopanan saat meminta bantuan warga sekitar."
+    },
+    {
+      "id": 102,
+      "category_id": 1,
+      "indonesian_text": "Tolong panggilkan polisi!",
+      "tagalog_text": "Tumawag po kayo ng pulis!",
+      "note": "Digunakan saat mengalami tindak kejahatan atau ancaman keamanan."
+    },
+    {
+      "id": 103,
+      "category_id": 1,
+      "indonesian_text": "Saya membutuhkan dokter segera.",
+      "tagalog_text": "Kailangan ko po ng doktor ngayon din.",
+      "note": "Kondisi medis mendesak; nomor darurat nasional Filipina adalah 911."
+    },
+    {
+      "id": 104,
+      "category_id": 1,
+      "indonesian_text": "Di mana rumah sakit terdekat?",
+      "tagalog_text": "Saan po ang pinakamalapit na ospital?",
+      "note": "Sopan untuk ditanyakan kepada petugas keamanan atau pengemudi."
+    },
+    {
+      "id": 105,
+      "category_id": 1,
+      "indonesian_text": "Tolong hubungi ambulans!",
+      "tagalog_text": "Pakitawag po ang ambulansya!",
+      "note": "Awalan 'Paki-' berarti 'tolong' dalam percakapan sopan Tagalog."
+    },
+    {
+      "id": 106,
+      "category_id": 1,
+      "indonesian_text": "Paspor saya hilang.",
+      "tagalog_text": "Nawala po ang pasaporte ko.",
+      "note": "Sampaikan kepada kantor polisi setempat untuk surat laporan kehilangan."
+    },
+    {
+      "id": 107,
+      "category_id": 1,
+      "indonesian_text": "Di mana Kedutaan Besar Indonesia?",
+      "tagalog_text": "Saan po ang Embahada ng Indonesia?",
+      "note": "KBRI Manila berlokasi di Salcedo Village, Makati City."
+    },
+    {
+      "id": 108,
+      "category_id": 1,
+      "indonesian_text": "Saya tersesat, bisakah Anda membantu saya?",
+      "tagalog_text": "Naliligaw po ako, maaari po ba ninyo akong tulungan?",
+      "note": "Kalimat sopan untuk meminta petunjuk arah di tempat asing."
+    },
+    {
+      "id": 109,
+      "category_id": 1,
+      "indonesian_text": "Dompet saya dicuri.",
+      "tagalog_text": "Ninakaw po ang pitaka ko.",
+      "note": "Gunakan saat melapor ke petugas keamanan mal atau stasiun."
+    },
+    {
+      "id": 110,
+      "category_id": 1,
+      "indonesian_text": "Ada kebakaran!",
+      "tagalog_text": "May sunog!",
+      "note": "Peringatan singkat dan tegas ketika melihat api atau asap berbahaya."
+    },
+    {
+      "id": 111,
+      "category_id": 1,
+      "indonesian_text": "Di mana apotek terdekat?",
+      "tagalog_text": "Saan po ang pinakamalapit na botika?",
+      "note": "'Botika' atau 'parmasya' umum dipakai di seluruh Filipina."
+    },
+    {
+      "id": 112,
+      "category_id": 1,
+      "indonesian_text": "Bolehkah saya meminjam telepon untuk panggilan darurat?",
+      "tagalog_text": "Maaari po bang makigamit ng telepono para sa emergency?",
+      "note": "Sangat berguna ketika baterai ponsel habis atau tidak ada sinyal."
+    },
+
+    {
+      "id": 201,
+      "category_id": 2,
+      "indonesian_text": "Selamat pagi!",
+      "tagalog_text": "Magandang umaga po!",
+      "note": "Sapaan sopan sejak pagi hingga menjelang pukul 11.30 siang."
+    },
+    {
+      "id": 202,
+      "category_id": 2,
+      "indonesian_text": "Selamat siang!",
+      "tagalog_text": "Magandang tanghali po!",
+      "note": "Khusus dipakai sekitar tengah hari (pukul 11.30 - 13.00)."
+    },
+    {
+      "id": 203,
+      "category_id": 2,
+      "indonesian_text": "Selamat sore!",
+      "tagalog_text": "Magandang hapon po!",
+      "note": "Digunakan mulai pukul 13.00 hingga matahari terbenam."
+    },
+    {
+      "id": 204,
+      "category_id": 2,
+      "indonesian_text": "Selamat malam!",
+      "tagalog_text": "Magandang gabi po!",
+      "note": "Digunakan sejak petang hingga malam hari."
+    },
+    {
+      "id": 205,
+      "category_id": 2,
+      "indonesian_text": "Apa kabar?",
+      "tagalog_text": "Kumusta po kayo?",
+      "note": "Bentuk formal/sopan; untuk teman sebaya dapat memakai 'Kumusta ka?'."
+    },
+    {
+      "id": 206,
+      "category_id": 2,
+      "indonesian_text": "Kabar baik, terima kasih.",
+      "tagalog_text": "Mabuti naman po, salamat.",
+      "note": "Balasan standar yang ramah dan sopan."
+    },
+    {
+      "id": 207,
+      "category_id": 2,
+      "indonesian_text": "Terima kasih banyak.",
+      "tagalog_text": "Maraming salamat po.",
+      "note": "Tambahkan 'po' kepada orang yang lebih tua atau baru dikenal."
+    },
+    {
+      "id": 208,
+      "category_id": 2,
+      "indonesian_text": "Sama-sama.",
+      "tagalog_text": "Walang anuman po.",
+      "note": "Balasan atas ucapan terima kasih."
+    },
+    {
+      "id": 209,
+      "category_id": 2,
+      "indonesian_text": "Ya / Baik.",
+      "tagalog_text": "Opo.",
+      "note": "'Opo' adalah bentuk sopan dari 'Oo' (ya) dalam budaya Filipina."
+    },
+    {
+      "id": 210,
+      "category_id": 2,
+      "indonesian_text": "Permisi, numpang lewat.",
+      "tagalog_text": "Makikiraan po.",
+      "note": "Ucapkan saat melewati kerumunan atau berjalan di depan orang lain."
+    },
+    {
+      "id": 211,
+      "category_id": 2,
+      "indonesian_text": "Maafkan saya.",
+      "tagalog_text": "Pasensya na po.",
+      "note": "Ungkapan permintaan maaf ringan sehari-hari."
+    },
+    {
+      "id": 212,
+      "category_id": 2,
+      "indonesian_text": "Sampai jumpa lagi, hati-hati!",
+      "tagalog_text": "Hanggang sa muli, ingat po!",
+      "note": "'Ingat!' sangat lazim diucapkan warga Filipina saat berpisah."
+    },
+
+    {
+      "id": 301,
+      "category_id": 3,
+      "indonesian_text": "Siapa nama Anda?",
+      "tagalog_text": "Ano po ang pangalan ninyo?",
+      "note": "Untuk teman sebaya cukup gunakan 'Ano ang pangalan mo?'."
+    },
+    {
+      "id": 302,
+      "category_id": 3,
+      "indonesian_text": "Nama saya Budi.",
+      "tagalog_text": "Ako po si Budi.",
+      "note": "Ganti 'Budi' dengan nama panggilan Anda."
+    },
+    {
+      "id": 303,
+      "category_id": 3,
+      "indonesian_text": "Saya berasal dari Indonesia.",
+      "tagalog_text": "Taga-Indonesia po ako.",
+      "note": "Awalan 'Taga-' menyatakan asal negara atau kota."
+    },
+    {
+      "id": 304,
+      "category_id": 3,
+      "indonesian_text": "Senang berkenalan dengan Anda.",
+      "tagalog_text": "Ikinagagalak ko pong makilala kayo.",
+      "note": "Ungkapan sopan ketika pertama kali diperkenalkan."
+    },
+    {
+      "id": 305,
+      "category_id": 3,
+      "indonesian_text": "Saya mahasiswa pertukaran pelajar.",
+      "tagalog_text": "Isa po akong exchange student.",
+      "note": "Campuran Tagalog-Inggris (Taglish) sangat alami dalam percakapan kampus."
+    },
+    {
+      "id": 306,
+      "category_id": 3,
+      "indonesian_text": "Saya sedang belajar Bahasa Tagalog.",
+      "tagalog_text": "Nag-aaral po ako ng wikang Tagalog.",
+      "note": "Membuat lawan bicara berbicara lebih jelas dan ramah."
+    },
+    {
+      "id": 307,
+      "category_id": 3,
+      "indonesian_text": "Apakah Anda bisa berbahasa Inggris?",
+      "tagalog_text": "Marunong po ba kayong mag-Ingles?",
+      "note": "Mayoritas warga Filipina fasih berbahasa Inggris."
+    },
+    {
+      "id": 308,
+      "category_id": 3,
+      "indonesian_text": "Tolong bicara lebih pelan.",
+      "tagalog_text": "Pakibagalan po ang pagsasalita.",
+      "note": "Gunakan bila lawan bicara berbicara terlalu cepat."
+    },
+    {
+      "id": 309,
+      "category_id": 3,
+      "indonesian_text": "Bisakah Anda mengulanginya sekali lagi?",
+      "tagalog_text": "Maaari po bang ulitin ninyo?",
+      "note": "Sopan saat kurang jelas mendengar kalimat lawan bicara."
+    },
+    {
+      "id": 310,
+      "category_id": 3,
+      "indonesian_text": "Apa arti kata ini dalam Bahasa Tagalog?",
+      "tagalog_text": "Ano po ang ibig sabihin nito sa Tagalog?",
+      "note": "Cocok digunakan sambil menunjuk tulisan atau benda."
+    },
+    {
+      "id": 311,
+      "category_id": 3,
+      "indonesian_text": "Di mana Anda tinggal?",
+      "tagalog_text": "Saan po kayo nakatira?",
+      "note": "Pertanyaan ramah saat berbincang santai."
+    },
+    {
+      "id": 312,
+      "category_id": 3,
+      "indonesian_text": "Ini pertama kalinya saya berkunjung ke Filipina.",
+      "tagalog_text": "Unang beses ko pong bumisita sa Pilipinas.",
+      "note": "Pembuka obrolan yang hangat dengan penduduk lokal."
+    },
+
+    {
+      "id": 401,
+      "category_id": 4,
+      "indonesian_text": "Berhenti di sini, Pak! (Jeepney)",
+      "tagalog_text": "Para po!",
+      "note": "Ungkapan khas Filipina saat meminta sopir jeepney atau bus menepi."
+    },
+    {
+      "id": 402,
+      "category_id": 4,
+      "indonesian_text": "Berapa ongkos perjalanan ke sana?",
+      "tagalog_text": "Magkano po ang pamasahe papunta roon?",
+      "note": "'Pamasahe' berarti ongkos angkutan umum; bayar dengan 'Bayad po!'."
+    },
+    {
+      "id": 403,
+      "category_id": 4,
+      "indonesian_text": "Ini ongkosnya, tolong operkan.",
+      "tagalog_text": "Bayad po, pakisuyo.",
+      "note": "Diucapkan saat mengoper uang ongkos lewat penumpang lain di jeepney."
+    },
+    {
+      "id": 404,
+      "category_id": 4,
+      "indonesian_text": "Di mana stasiun kereta atau halte bus terdekat?",
+      "tagalog_text": "Saan po ang pinakamalapit na istasyon ng tren o sakayan ng bus?",
+      "note": "Berguna saat mencari LRT/MRT di Metro Manila."
+    },
+    {
+      "id": 405,
+      "category_id": 4,
+      "indonesian_text": "Saya ingin pergi ke bandara.",
+      "tagalog_text": "Gusto ko pong pumunta sa paliparan.",
+      "note": "Kata 'airport' juga dipahami luas selain 'paliparan'."
+    },
+    {
+      "id": 406,
+      "category_id": 4,
+      "indonesian_text": "Apakah tempat ini jauh dari sini?",
+      "tagalog_text": "Malayo po ba ito mula rito?",
+      "note": "'Malayo' = jauh, sedangkan 'malapit' = dekat."
+    },
+    {
+      "id": 407,
+      "category_id": 4,
+      "indonesian_text": "Lurus terus saja.",
+      "tagalog_text": "Diretso lang po.",
+      "note": "Petunjuk arah kepada pengemudi taksi atau tricycle."
+    },
+    {
+      "id": 408,
+      "category_id": 4,
+      "indonesian_text": "Belok kiri di depan.",
+      "tagalog_text": "Kumaliwa po kayo sa unahan.",
+      "note": "'Kaliwa' berarti kiri."
+    },
+    {
+      "id": 409,
+      "category_id": 4,
+      "indonesian_text": "Belok kanan di perempatan.",
+      "tagalog_text": "Kumanan po kayo sa kanto.",
+      "note": "'Kanan' sama persis artinya dengan Bahasa Indonesia!"
+    },
+    {
+      "id": 410,
+      "category_id": 4,
+      "indonesian_text": "Apakah bus ini menuju pusat kota?",
+      "tagalog_text": "Papunta po ba ang bus na ito sa bayan?",
+      "note": "Pastikan tujuan sebelum naik angkutan."
+    },
+    {
+      "id": 411,
+      "category_id": 4,
+      "indonesian_text": "Berapa lama waktu tempuh ke sana?",
+      "tagalog_text": "Gaano po katagal ang biyahe papunta roon?",
+      "note": "Penting ditanyakan mengingat kemacetan kota besar."
+    },
+    {
+      "id": 412,
+      "category_id": 4,
+      "indonesian_text": "Bisakah Anda mengantar saya ke alamat ini?",
+      "tagalog_text": "Maaari po ba ninyo akong ihatid sa address na ito?",
+      "note": "Gunakan sambil memperlihatkan peta atau kartu alamat hotel."
+    },
+
+    {
+      "id": 501,
+      "category_id": 5,
+      "indonesian_text": "Berapa harganya ini?",
+      "tagalog_text": "Magkano po ito?",
+      "note": "Frasa belanja paling penting di pasar maupun toko."
+    },
+    {
+      "id": 502,
+      "category_id": 5,
+      "indonesian_text": "Apakah harganya boleh ditawar sedikit?",
+      "tagalog_text": "Maaari po bang tumawad?",
+      "note": "Kata 'tawad' (menawar) serumpun dengan Bahasa Indonesia!"
+    },
+    {
+      "id": 503,
+      "category_id": 5,
+      "indonesian_text": "Wah, terlalu mahal.",
+      "tagalog_text": "Masyado pong mahal.",
+      "note": "'Mahal' juga sama persis artinya dengan Bahasa Indonesia; murah = 'mura'."
+    },
+    {
+      "id": 504,
+      "category_id": 5,
+      "indonesian_text": "Saya hanya melihat-lihat dulu.",
+      "tagalog_text": "Tumitingin-tingin lang po muna ako.",
+      "note": "Sopan diucapkan kepada pramuniaga toko."
+    },
+    {
+      "id": 505,
+      "category_id": 5,
+      "indonesian_text": "Saya mau membeli yang ini.",
+      "tagalog_text": "Bibilhin ko po ito.",
+      "note": "Kata dasar 'bili' serumpun dengan 'beli' dalam Bahasa Indonesia."
+    },
+    {
+      "id": 506,
+      "category_id": 5,
+      "indonesian_text": "Apakah ada ukuran yang lebih besar?",
+      "tagalog_text": "May mas malaki po bang sukat nito?",
+      "note": "'Malaki' = besar, 'maliit' = kecil."
+    },
+    {
+      "id": 507,
+      "category_id": 5,
+      "indonesian_text": "Apakah tersedia warna lain?",
+      "tagalog_text": "May iba pa po bang kulay?",
+      "note": "'Kulay' berarti warna."
+    },
+    {
+      "id": 508,
+      "category_id": 5,
+      "indonesian_text": "Apakah bisa membayar dengan kartu atau tunai saja?",
+      "tagalog_text": "Pwede po bang card o cash lang?",
+      "note": "Banyak toko kecil hanya menerima tunai (Peso Filipina / PHP) atau GCash."
+    },
+    {
+      "id": 509,
+      "category_id": 5,
+      "indonesian_text": "Boleh minta struk pembayarannya?",
+      "tagalog_text": "Makakahingi po ba ng resibo?",
+      "note": "'Resibo' berarti struk atau kuitansi."
+    },
+    {
+      "id": 510,
+      "category_id": 5,
+      "indonesian_text": "Jam berapa toko ini tutup?",
+      "tagalog_text": "Anong oras po nagsasara ang tindahang ito?",
+      "note": "'Nagsasara' = tutup, 'nagbubukas' = buka."
+    },
+    {
+      "id": 511,
+      "category_id": 5,
+      "indonesian_text": "Di mana tempat membeli oleh-oleh khas?",
+      "tagalog_text": "Saan po makakabili ng pasalubong?",
+      "note": "'Pasalubong' adalah istilah khas Filipina untuk buah tangan/oleh-oleh."
+    },
+    {
+      "id": 512,
+      "category_id": 5,
+      "indonesian_text": "Terima kasih, uang kembaliannya sudah pas.",
+      "tagalog_text": "Salamat po, tama na ang sukli.",
+      "note": "'Sukli' berarti uang kembalian."
+    },
+
+    {
+      "id": 601,
+      "category_id": 6,
+      "indonesian_text": "Boleh minta daftar menunya?",
+      "tagalog_text": "Maaari po bang makita ang menu?",
+      "note": "Digunakan saat baru duduk di rumah makan."
+    },
+    {
+      "id": 602,
+      "category_id": 6,
+      "indonesian_text": "Apakah makanan ini mengandung daging babi?",
+      "tagalog_text": "May sahog po bang baboy ito?",
+      "note": "Penting bagi wisatawan Muslim; 'baboy' berarti babi."
+    },
+    {
+      "id": 603,
+      "category_id": 6,
+      "indonesian_text": "Saya tidak makan daging babi (Halal).",
+      "tagalog_text": "Hindi po ako kumakain ng baboy.",
+      "note": "Jelaskan kepada pelayan agar dipilihkan menu ayam ('manok') atau ikan ('isda')."
+    },
+    {
+      "id": 604,
+      "category_id": 6,
+      "indonesian_text": "Tolong satu gelas air putih.",
+      "tagalog_text": "Isang basong tubig nga po.",
+      "note": "'Tubig' berarti air minum."
+    },
+    {
+      "id": 605,
+      "category_id": 6,
+      "indonesian_text": "Saya ingin memesan nasi dan ayam.",
+      "tagalog_text": "Gusto ko pong umorder ng kanin at manok.",
+      "note": "'Kanin' = nasi matang, 'bigas' = beras."
+    },
+    {
+      "id": 606,
+      "category_id": 6,
+      "indonesian_text": "Tolong jangan terlalu pedas.",
+      "tagalog_text": "Huwag po masyadong maanghang.",
+      "note": "'Maanghang' berarti pedas."
+    },
+    {
+      "id": 607,
+      "category_id": 6,
+      "indonesian_text": "Makanan ini sangat enak!",
+      "tagalog_text": "Napakasarap po ng pagkaing ito!",
+      "note": "Pujian 'Masarap!' sangat disukai juru masak lokal."
+    },
+    {
+      "id": 608,
+      "category_id": 6,
+      "indonesian_text": "Apa hidangan khas yang paling direkomendasikan di sini?",
+      "tagalog_text": "Ano po ang pinakamairerekomendang pagkain dito?",
+      "note": "Cocok untuk mencoba kuliner lokal yang aman dan populer."
+    },
+    {
+      "id": 609,
+      "category_id": 6,
+      "indonesian_text": "Apakah ada pilihan makanan vegetarian?",
+      "tagalog_text": "May pagpipilian po bang gulay o vegetarian?",
+      "note": "'Gulay' berarti sayur-sayuran."
+    },
+    {
+      "id": 610,
+      "category_id": 6,
+      "indonesian_text": "Saya sudah kenyang, terima kasih.",
+      "tagalog_text": "Busog na po ako, salamat.",
+      "note": "Ungkapan sopan ketika ditawari tambah makanan oleh tuan rumah."
+    },
+    {
+      "id": 611,
+      "category_id": 6,
+      "indonesian_text": "Tolong minta tagihan pembayarannya.",
+      "tagalog_text": "Pakihingi na po ang bill.",
+      "note": "Diucapkan kepada pelayan setelah selesai makan."
+    },
+    {
+      "id": 612,
+      "category_id": 6,
+      "indonesian_text": "Permisi, di mana letak toilet?",
+      "tagalog_text": "Saan po ang CR (comfort room)?",
+      "note": "Di Filipina, toilet hampir selalu disebut 'CR' (Comfort Room)!"
+    }
+  ]
+}

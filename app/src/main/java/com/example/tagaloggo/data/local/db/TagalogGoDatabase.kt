@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.tagaloggo.data.local.db.dao.BookmarkDao
 import com.example.tagaloggo.data.local.db.dao.CacheDao
 import com.example.tagaloggo.data.local.db.dao.PhrasebookDao
@@ -16,10 +17,14 @@ import com.example.tagaloggo.data.local.db.entity.PhraseEntity
 import com.example.tagaloggo.data.local.db.entity.TranslationCacheEntity
 import com.example.tagaloggo.data.local.db.entity.TranslationHistoryEntity
 import com.example.tagaloggo.data.local.db.entity.UserProfileEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Basis data lokal Room TagalogGO yang mencakup 7 tabel sesuai ERD & RAT (SRS Bab 6).
- * exportSchema = true untuk menghasilkan berkas skema JSON per versi.
+ * Mengisi katalog awal Phrasebook otomatis melalui RoomDatabase.Callback (REQ-52, Bab 6).
  */
 @Database(
     entities = [
@@ -44,17 +49,34 @@ abstract class TagalogGoDatabase : RoomDatabase() {
 
     companion object {
         private const val DATABASE_NAME = "tagaloggo_local.db"
+        private val dbScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         @Volatile
         private var INSTANCE: TagalogGoDatabase? = null
 
         fun getInstance(context: Context): TagalogGoDatabase {
+            val appCtx = context.applicationContext
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
+                    appCtx,
                     TagalogGoDatabase::class.java,
                     DATABASE_NAME
                 )
+                    .addCallback(object : Callback() {
+                        override fun onCreate(db: SupportSQLiteDatabase) {
+                            super.onCreate(db)
+                            dbScope.launch {
+                                INSTANCE?.let { PhrasebookSeeder.ensureSeeded(appCtx, it) }
+                            }
+                        }
+
+                        override fun onOpen(db: SupportSQLiteDatabase) {
+                            super.onOpen(db)
+                            dbScope.launch {
+                                INSTANCE?.let { PhrasebookSeeder.ensureSeeded(appCtx, it) }
+                            }
+                        }
+                    })
                     .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                     .build()
                     .also { INSTANCE = it }

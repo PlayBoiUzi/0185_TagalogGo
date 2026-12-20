@@ -1,14 +1,11 @@
 package com.example.tagaloggo.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 /**
  * Mode tema tampilan sesuai SRS REQ-59 ('light', 'dark', 'system').
@@ -26,57 +23,62 @@ enum class ThemeMode(val storageValue: String) {
 }
 
 private val DarkColorScheme = darkColorScheme(
-    primary = RoyalBlueDark,
-    onPrimary = OnRoyalBlueDark,
-    primaryContainer = RoyalBlueContainerDark,
-    onPrimaryContainer = OnRoyalBlueContainerDark,
-    secondary = TealSecondaryDark,
-    onSecondary = OnTealSecondaryDark,
-    secondaryContainer = TealContainerDark,
-    onSecondaryContainer = OnTealContainerDark,
-    tertiary = SunGoldTertiaryDark,
-    onTertiary = OnSunGoldTertiaryDark,
-    tertiaryContainer = SunGoldContainerDark,
-    onTertiaryContainer = OnSunGoldContainerDark,
-    background = BackgroundDark,
-    surface = SurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onBackground = OnSurfaceDark,
-    onSurface = OnSurfaceDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
+    primary = DuoGreenDark,
+    onPrimary = OnDuoGreenDark,
+    primaryContainer = DuoGreenContainerDark,
+    onPrimaryContainer = DuoGreenSoft,
+    secondary = DuoSkyBlueDark,
+    onSecondary = OnDuoSkyBlueDark,
+    secondaryContainer = DuoSkyBlueContainerDark,
+    onSecondaryContainer = DuoSkyBlueSoft,
+    tertiary = DuoGoldDark,
+    onTertiary = OnDuoGoldDark,
+    tertiaryContainer = DuoGoldContainerDark,
+    onTertiaryContainer = DuoGoldSoft,
+    background = CanvasDark,
+    surface = CardDark,
+    surfaceVariant = CardVariantDark,
+    onBackground = InkLight,
+    onSurface = InkLight,
+    onSurfaceVariant = InkMutedDark,
+    outline = OutlineDark,
+    outlineVariant = OutlineDark.copy(alpha = 0.6f),
     error = EmergencyRedDark,
+    onError = Color(0xFF410002),
     errorContainer = EmergencyContainerDark,
     onErrorContainer = OnEmergencyContainerDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = RoyalBlueLight,
-    onPrimary = OnRoyalBlueLight,
-    primaryContainer = RoyalBlueContainerLight,
-    onPrimaryContainer = OnRoyalBlueContainerLight,
-    secondary = TealSecondaryLight,
-    onSecondary = OnTealSecondaryLight,
-    secondaryContainer = TealContainerLight,
-    onSecondaryContainer = OnTealContainerLight,
-    tertiary = SunGoldTertiaryLight,
-    onTertiary = OnSunGoldTertiaryLight,
-    tertiaryContainer = SunGoldContainerLight,
-    onTertiaryContainer = OnSunGoldContainerLight,
-    background = BackgroundLight,
-    surface = SurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onBackground = OnSurfaceLight,
-    onSurface = OnSurfaceLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    error = EmergencyRedLight,
-    errorContainer = EmergencyContainerLight,
-    onErrorContainer = OnEmergencyContainerLight
+    primary = DuoGreen,
+    onPrimary = Color.White,
+    primaryContainer = DuoGreenSoft,
+    onPrimaryContainer = OnDuoGreenSoft,
+    secondary = DuoSkyBlue,
+    onSecondary = Color.White,
+    secondaryContainer = DuoSkyBlueSoft,
+    onSecondaryContainer = OnDuoSkyBlueSoft,
+    tertiary = DuoGold,
+    onTertiary = Color.White,
+    tertiaryContainer = DuoGoldSoft,
+    onTertiaryContainer = OnDuoGoldSoft,
+    background = CanvasLight,
+    surface = CardLight,
+    surfaceVariant = CardVariantLight,
+    onBackground = InkDark,
+    onSurface = InkDark,
+    onSurfaceVariant = InkMutedLight,
+    outline = OutlineLight,
+    outlineVariant = OutlineLight.copy(alpha = 0.7f),
+    error = DuoCardinalRed,
+    onError = Color.White,
+    errorContainer = DuoCardinalSoft,
+    onErrorContainer = OnDuoCardinalSoft
 )
 
 @Composable
 fun TagalogGoTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -85,14 +87,7 @@ fun TagalogGoTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
 
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
