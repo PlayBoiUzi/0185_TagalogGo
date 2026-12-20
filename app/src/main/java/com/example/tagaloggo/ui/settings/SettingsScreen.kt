@@ -482,7 +482,7 @@ fun SettingsScreen(
                     )
                     HorizontalDivider()
                     Text(
-                        text = "Pemberitahuan Teknologi AI:\nHasil terjemahan dihasilkan menggunakan Large Language Model (Anthropic Claude API) dan pelafalan suara daring disintesis menggunakan ElevenLabs Multilingual v2. Hasil AI dapat memiliki ketidakakuratan konteks dan tidak menggantikan penerjemah tersumpah maupun layanan darurat resmi.",
+                        text = "Pemberitahuan Teknologi AI:\nHasil terjemahan dihasilkan menggunakan Large Language Model (Google Gemini API) dan pelafalan suara daring disintesis menggunakan ElevenLabs Multilingual v2. Hasil AI dapat memiliki ketidakakuratan konteks dan tidak menggantikan penerjemah tersumpah maupun layanan darurat resmi.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
