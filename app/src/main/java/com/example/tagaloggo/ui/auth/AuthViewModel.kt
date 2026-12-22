@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.tagaloggo.data.local.preferences.UserPreferencesDataStore
 import com.example.tagaloggo.data.repository.AuthRepository
 import com.example.tagaloggo.util.AppConfig
+import com.example.tagaloggo.util.AppError
 import com.example.tagaloggo.util.AppResult
 import com.example.tagaloggo.util.InputValidators
 import kotlinx.coroutines.Job
@@ -62,6 +63,17 @@ class AuthViewModel(
 
     private var lockoutTimerJob: Job? = null
 
+    init {
+        viewModelScope.launch {
+            authRepository.sessionExpiredMessage.collect { expiredMsg ->
+                if (!expiredMsg.isNullOrBlank()) {
+                    _uiState.update { it.copy(loginErrorMessage = expiredMsg) }
+                    authRepository.clearSessionExpiredMessage()
+                }
+            }
+        }
+    }
+
     fun onLoginEmailChange(value: String) {
         _uiState.update { it.copy(loginEmail = value, loginErrorMessage = null) }
     }
@@ -95,8 +107,16 @@ class AuthViewModel(
                     }
                 }
                 is AppResult.Error -> {
-                    val newFailCount = _uiState.value.failedLoginCount + 1
-                    val shouldLockout = newFailCount >= AppConfig.MAX_FAILED_LOGIN_ATTEMPTS
+                    // BR-03 & REQ-11: Hanya kegagalan kredensial yang menambah hitungan lockout,
+                    // bukan gangguan jaringan / luring agar pengguna tidak terkunci saat sinyal putus.
+                    val isCredentialFailure = result.error is AppError.Validation
+                    val newFailCount = if (isCredentialFailure) {
+                        _uiState.value.failedLoginCount + 1
+                    } else {
+                        _uiState.value.failedLoginCount
+                    }
+                    val shouldLockout = isCredentialFailure &&
+                        newFailCount >= AppConfig.MAX_FAILED_LOGIN_ATTEMPTS
                     _uiState.update {
                         it.copy(
                             isSubmittingLogin = false,

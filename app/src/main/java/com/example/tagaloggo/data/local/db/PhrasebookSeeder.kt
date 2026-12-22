@@ -8,6 +8,8 @@ import com.example.tagaloggo.util.AppConfig
 import com.example.tagaloggo.util.HashUtils
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 
@@ -39,18 +41,23 @@ private data class SeedPhraseDto(
 object PhrasebookSeeder {
 
     private const val SEED_ASSET_FILE = "phrasebook_seed.json"
+    private const val MIN_EXPECTED_CATEGORIES = 6
+    private const val MIN_EXPECTED_PHRASES = 72
+    private val seedMutex = Mutex()
 
-    suspend fun ensureSeeded(context: Context, database: TagalogGoDatabase) {
+    suspend fun ensureSeeded(context: Context, database: TagalogGoDatabase) = seedMutex.withLock {
         val phrasebookDao = database.phrasebookDao()
-        if (phrasebookDao.getCategoryCount() >= 6) {
-            return
+        if (phrasebookDao.getCategoryCount() >= MIN_EXPECTED_CATEGORIES &&
+            phrasebookDao.getPhraseCount() >= MIN_EXPECTED_PHRASES
+        ) {
+            return@withLock
         }
 
         val payload = context.assets.open(SEED_ASSET_FILE).use { stream ->
             InputStreamReader(stream, StandardCharsets.UTF_8).use { reader ->
                 Gson().fromJson(reader, PhrasebookSeedPayload::class.java)
             }
-        } ?: return
+        } ?: return@withLock
 
         val categoryEntities = payload.categories.map { dto ->
             PhraseCategoryEntity(

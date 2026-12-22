@@ -53,6 +53,9 @@ class AuthRepository(
     private val _isInitializing = MutableStateFlow(true)
     val isInitializing: StateFlow<Boolean> = _isInitializing.asStateFlow()
 
+    private val _sessionExpiredMessage = MutableStateFlow<String?>(null)
+    val sessionExpiredMessage: StateFlow<String?> = _sessionExpiredMessage.asStateFlow()
+
     init {
         repoScope.launch {
             restoreSessionOnLaunch()
@@ -307,6 +310,18 @@ class AuthRepository(
             val saved = sessionManager.getSession() ?: return@withContext null
             "local_session_${saved.uid}"
         }
+    }
+
+    /**
+     * REQ-15: Mengakhiri sesi ketika pembaruan token gagal dan menandai pesan sesi kedaluwarsa.
+     */
+    fun expireSession() {
+        _sessionExpiredMessage.value = AppError.Unauthorized.userMessage
+        logout()
+    }
+
+    fun clearSessionExpiredMessage() {
+        _sessionExpiredMessage.value = null
     }
 
     /**

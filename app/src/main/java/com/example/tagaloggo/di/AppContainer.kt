@@ -58,7 +58,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
         NetworkClient.createApiService(
             sessionManager = sessionManager,
             tokenRefreshHandler = { authRepository.refreshIdToken() },
-            onSessionExpired = { authRepository.logout() }
+            onSessionExpired = { authRepository.expireSession() }
         )
     }
 

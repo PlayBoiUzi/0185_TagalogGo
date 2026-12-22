@@ -2,9 +2,8 @@ package com.example.tagaloggo.data.local.db.dao
 
 import androidx.room.ColumnInfo
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import com.example.tagaloggo.data.local.db.entity.PhraseCategoryEntity
 import com.example.tagaloggo.data.local.db.entity.PhraseEntity
 import kotlinx.coroutines.flow.Flow
@@ -26,10 +25,17 @@ interface PhrasebookDao {
     @Query("SELECT COUNT(*) FROM phrase_category")
     suspend fun getCategoryCount(): Int
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Query("SELECT COUNT(*) FROM phrase")
+    suspend fun getPhraseCount(): Int
+
+    /**
+     * Menggunakan @Upsert agar proses seeding ulang tidak memicu DELETE CASCADE / SET NULL
+     * pada tabel phrase maupun bookmark milik pengguna (SRS REQ-52, BR-12).
+     */
+    @Upsert
     suspend fun insertCategories(categories: List<PhraseCategoryEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertPhrases(phrases: List<PhraseEntity>)
 
     @Query(
