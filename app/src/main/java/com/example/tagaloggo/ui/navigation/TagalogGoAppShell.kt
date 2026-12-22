@@ -3,6 +3,16 @@ package com.example.tagaloggo.ui.navigation
 import android.content.Intent
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,8 +85,8 @@ import com.example.tagaloggo.ui.phrasebook.PhrasebookScreen
 import com.example.tagaloggo.ui.phrasebook.PhrasebookViewModel
 import com.example.tagaloggo.ui.settings.SettingsScreen
 import com.example.tagaloggo.ui.settings.SettingsViewModel
+import com.example.tagaloggo.ui.theme.DuoGold
 import com.example.tagaloggo.ui.theme.DuoGreen
-import com.example.tagaloggo.ui.theme.DuoSkyBlue
 import com.example.tagaloggo.ui.translator.TranslatorScreen
 import com.example.tagaloggo.ui.translator.TranslatorViewModel
 import com.example.tagaloggo.util.AppConfig
@@ -124,9 +136,17 @@ private val MAIN_TABS = listOf(
     )
 )
 
+private enum class RootDestination {
+    SPLASH,
+    AUTH_LOGIN,
+    AUTH_REGISTER,
+    ONBOARDING,
+    MAIN
+}
+
 /**
  * Pengelola navigasi utama TagalogGO (Auth Guard, Onboarding, 4 Tab Utama, dan Pengaturan)
- * sesuai SRS Bab 2.5, Bab 3, dan Bab 4.1.
+ * dengan transisi layar mulus sesuai SRS Bab 2.5, Bab 3, dan Bab 4.1.
  */
 @Composable
 fun TagalogGoAppShell(
@@ -152,21 +172,47 @@ fun TagalogGoAppShell(
         }
     }
 
-    when {
-        isInitializing -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
-            ) {
-                LoadingIndicatorView(message = "Menyiapkan TagalogGO...")
-            }
-        }
+    val destination = when {
+        isInitializing -> RootDestination.SPLASH
+        currentUser == null && showRegisterScreen -> RootDestination.AUTH_REGISTER
+        currentUser == null -> RootDestination.AUTH_LOGIN
+        !preferences.onboardingDone -> RootDestination.ONBOARDING
+        else -> RootDestination.MAIN
+    }
 
-        // BR-01 & REQ-08..09: Pengguna wajib login sebelum mengakses fitur utama
-        currentUser == null -> {
-            if (showRegisterScreen) {
+    AnimatedContent(
+        targetState = destination,
+        transitionSpec = {
+            when {
+                initialState == RootDestination.AUTH_LOGIN && targetState == RootDestination.AUTH_REGISTER -> {
+                    (fadeIn(tween(240)) + slideInHorizontally { it / 4 }) togetherWith
+                        (fadeOut(tween(180)) + slideOutHorizontally { -it / 4 })
+                }
+                initialState == RootDestination.AUTH_REGISTER && targetState == RootDestination.AUTH_LOGIN -> {
+                    (fadeIn(tween(240)) + slideInHorizontally { -it / 4 }) togetherWith
+                        (fadeOut(tween(180)) + slideOutHorizontally { it / 4 })
+                }
+                else -> {
+                    fadeIn(tween(260)) togetherWith fadeOut(tween(200))
+                }
+            }
+        },
+        label = "rootDestinationTransition"
+    ) { target ->
+        when (target) {
+            RootDestination.SPLASH -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LoadingIndicatorView(message = "Menyiapkan TagalogGO...")
+                }
+            }
+
+            // BR-01 & REQ-08..09: Pengguna wajib login sebelum mengakses fitur utama
+            RootDestination.AUTH_REGISTER -> {
                 RegisterScreen(
                     uiState = authUiState,
                     onNameChange = authViewModel::onRegisterNameChange,
@@ -176,7 +222,9 @@ fun TagalogGoAppShell(
                     onRegisterClick = authViewModel::submitRegister,
                     onBackToLogin = { showRegisterScreen = false }
                 )
-            } else {
+            }
+
+            RootDestination.AUTH_LOGIN -> {
                 LoginScreen(
                     uiState = authUiState,
                     onEmailChange = authViewModel::onLoginEmailChange,
@@ -189,23 +237,23 @@ fun TagalogGoAppShell(
                     onSubmitResetPassword = authViewModel::submitPasswordReset
                 )
             }
-        }
 
-        // REQ-01..03 & BR-04: Tampilkan 3 layar Onboarding saat pertama kali masuk di perangkat
-        !preferences.onboardingDone -> {
-            OnboardingScreen(
-                onFinishOnboarding = {
-                    authViewModel.completeOnboarding {}
-                }
-            )
-        }
+            // REQ-01..03 & BR-04: Tampilkan 3 layar Onboarding saat pertama kali masuk di perangkat
+            RootDestination.ONBOARDING -> {
+                OnboardingScreen(
+                    onFinishOnboarding = {
+                        authViewModel.completeOnboarding {}
+                    }
+                )
+            }
 
-        else -> {
-            AuthenticatedMainScaffold(
-                userUid = currentUser?.uid.orEmpty(),
-                container = container,
-                preferences = preferences
-            )
+            RootDestination.MAIN -> {
+                AuthenticatedMainScaffold(
+                    userUid = currentUser?.uid.orEmpty(),
+                    container = container,
+                    preferences = preferences
+                )
+            }
         }
     }
 }
@@ -322,36 +370,73 @@ private fun AuthenticatedMainScaffold(
                 Column {
                     TopAppBar(
                         title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(CircleShape)
-                                        .background(DuoGreen.copy(alpha = 0.16f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = activeTab.icon,
-                                        contentDescription = null,
-                                        tint = DuoGreen,
-                                        modifier = Modifier.size(20.dp)
+                            AnimatedContent(
+                                targetState = activeTab,
+                                transitionSpec = {
+                                    fadeIn(tween(200)) togetherWith fadeOut(tween(140))
+                                },
+                                label = "topBarTitleAnim"
+                            ) { tab ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .background(DuoGreen.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = tab.icon,
+                                            contentDescription = null,
+                                            tint = DuoGreen,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = tab.topBarTitle,
+                                        style = MaterialTheme.typography.titleLarge.copy(
+                                            fontWeight = FontWeight.ExtraBold
+                                        ),
+                                        color = if (tab.route == AppRoutes.TRANSLATOR) {
+                                            DuoGreen
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = activeTab.topBarTitle,
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.ExtraBold
-                                    ),
-                                    color = if (activeTab.route == AppRoutes.TRANSLATOR) {
-                                        DuoGreen
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    }
-                                )
                             }
                         },
                         actions = {
+                            // REQ-36..37: Indikator visual saat audio beralih otomatis ke Android TTS luring
+                            AnimatedVisibility(
+                                visible = playbackState.usingOfflineFallback && playbackState.activePlaybackKey != null,
+                                enter = fadeIn() + scaleIn(initialScale = 0.85f),
+                                exit = fadeOut() + scaleOut(targetScale = 0.85f)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .padding(end = 4.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(DuoGold.copy(alpha = 0.18f))
+                                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.RecordVoiceOver,
+                                        contentDescription = "Mode suara luring aktif",
+                                        tint = DuoGold,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Suara Luring",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = DuoGold
+                                    )
+                                }
+                            }
+
                             IconButton(
                                 onClick = {
                                     navController.navigate(AppRoutes.SETTINGS) {
@@ -427,6 +512,8 @@ private fun AuthenticatedMainScaffold(
         NavHost(
             navController = navController,
             startDestination = AppRoutes.TRANSLATOR,
+            enterTransition = { fadeIn(animationSpec = tween(200)) },
+            exitTransition = { fadeOut(animationSpec = tween(160)) },
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(AppRoutes.TRANSLATOR) {
@@ -577,6 +664,21 @@ private fun AuthenticatedMainScaffold(
                     searchQuery = searchQuery,
                     playbackState = playbackState,
                     onSearchQueryChange = bookmarkViewModel::onSearchQueryChange,
+                    onReopenInTranslator = { item ->
+                        container.pronunciationPlayer.stopPlayback()
+                        translatorViewModel.loadFromHistory(
+                            sourceText = item.indonesianText,
+                            sourceLang = AppConfig.LANG_INDONESIAN,
+                            targetLang = AppConfig.LANG_TAGALOG
+                        )
+                        navController.navigate(AppRoutes.TRANSLATOR) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onDeleteConfirm = { item ->
                         bookmarkViewModel.deleteBookmark(item) {
                             showQuickSnackbar("Bookmark dihapus")
@@ -589,7 +691,11 @@ private fun AuthenticatedMainScaffold(
                 )
             }
 
-            composable(AppRoutes.SETTINGS) {
+            composable(
+                route = AppRoutes.SETTINGS,
+                enterTransition = { fadeIn(tween(220)) + slideInHorizontally { it / 4 } },
+                exitTransition = { fadeOut(tween(180)) + slideOutHorizontally { it / 4 } }
+            ) {
                 val user by settingsViewModel.currentUser.collectAsStateWithLifecycle()
                 val cacheBytes by settingsViewModel.audioCacheBytes.collectAsStateWithLifecycle()
 
@@ -609,6 +715,10 @@ private fun AuthenticatedMainScaffold(
                         settingsViewModel.clearAllHistory {
                             showQuickSnackbar("Seluruh riwayat akun berhasil dihapus")
                         }
+                    },
+                    onReplayOnboarding = {
+                        container.pronunciationPlayer.stopPlayback()
+                        settingsViewModel.replayOnboarding()
                     },
                     onConfirmLogout = {
                         settingsViewModel.confirmLogout {}

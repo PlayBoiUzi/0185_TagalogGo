@@ -60,6 +60,12 @@ class SettingsViewModel(
         }
     }
 
+    fun replayOnboarding() {
+        viewModelScope.launch {
+            preferencesDataStore.setOnboardingDone(false)
+        }
+    }
+
     /**
      * REQ-17 & REQ-18: Menghentikan audio aktif, menghapus sesi terenkripsi,
      * dan mempertahankan riwayat serta bookmark akun di Room Database.

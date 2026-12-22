@@ -1,5 +1,8 @@
 package com.example.tagaloggo.ui.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,9 +25,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AlertDialog
@@ -34,8 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,7 +56,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.tagaloggo.BuildConfig
 import com.example.tagaloggo.data.local.db.entity.UserProfileEntity
@@ -59,6 +69,7 @@ import com.example.tagaloggo.ui.components.ConfirmActionDialog
 import com.example.tagaloggo.ui.components.DuoCard
 import com.example.tagaloggo.ui.components.DuoDangerButton
 import com.example.tagaloggo.ui.components.DuoSecondaryButton
+import com.example.tagaloggo.ui.theme.DuoCardinalRed
 import com.example.tagaloggo.ui.theme.DuoGold
 import com.example.tagaloggo.ui.theme.DuoGreen
 import com.example.tagaloggo.ui.theme.DuoSkyBlue
@@ -70,6 +81,18 @@ private fun formatMegabytes(bytes: Long): String {
     val mb = bytes.toDouble() / (1024.0 * 1024.0)
     return String.format(Locale.forLanguageTag("id-ID"), "%.2f MB", mb)
 }
+
+private data class ThemeOptionUi(
+    val mode: ThemeMode,
+    val label: String,
+    val icon: ImageVector
+)
+
+private val THEME_OPTIONS = listOf(
+    ThemeOptionUi(ThemeMode.SYSTEM, "Sistem", Icons.Rounded.BrightnessAuto),
+    ThemeOptionUi(ThemeMode.LIGHT, "Terang", Icons.Rounded.LightMode),
+    ThemeOptionUi(ThemeMode.DARK, "Gelap", Icons.Rounded.DarkMode)
+)
 
 /**
  * Halaman Pengaturan, Profil Akun, Tema Tampilan, Kecepatan Suara, Manajemen Cache 50 MB,
@@ -86,12 +109,31 @@ fun SettingsScreen(
     onTtsSpeedSelect: (Float) -> Unit,
     onClearAudioCache: () -> Unit,
     onClearAllHistory: () -> Unit,
+    onReplayOnboarding: () -> Unit,
     onConfirmLogout: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showClearCacheDialog by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+
+    val cacheRatio = (audioCacheBytes.toFloat() / AppConfig.MAX_AUDIO_CACHE_BYTES.toFloat())
+        .coerceIn(0f, 1f)
+    val animatedCacheRatio by animateFloatAsState(
+        targetValue = cacheRatio,
+        animationSpec = tween(420),
+        label = "cacheRatioAnim"
+    )
+    val cacheColor by animateColorAsState(
+        targetValue = when {
+            cacheRatio >= 0.85f -> DuoCardinalRed
+            cacheRatio >= 0.60f -> DuoGold
+            else -> DuoGreen
+        },
+        animationSpec = tween(250),
+        label = "cacheColorAnim"
+    )
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -185,7 +227,7 @@ fun SettingsScreen(
                 )
             }
 
-            // 2. Pemilih Mode Tema Tampilan (REQ-59 & REQ-60)
+            // 2. Pemilih Mode Tema Tampilan Visual 3 Kartu (REQ-59 & REQ-60)
             DuoCard(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -200,34 +242,62 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                val themeOptions = listOf(
-                    ThemeMode.SYSTEM to "Ikuti Sistem",
-                    ThemeMode.LIGHT to "Terang",
-                    ThemeMode.DARK to "Gelap"
-                )
-                themeOptions.forEach { (mode, label) ->
-                    val selected = preferences.themeMode == mode
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onThemeModeSelect(mode) }
-                            .padding(vertical = 4.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = selected,
-                            onClick = { onThemeModeSelect(mode) },
-                            colors = RadioButtonDefaults.colors(selectedColor = DuoGreen)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    THEME_OPTIONS.forEach { option ->
+                        val selected = preferences.themeMode == option.mode
+                        val bgColor by animateColorAsState(
+                            targetValue = if (selected) DuoGreen.copy(alpha = 0.16f)
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            animationSpec = tween(220),
+                            label = "themeBg_${option.label}"
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                        val borderColor by animateColorAsState(
+                            targetValue = if (selected) DuoGreen else MaterialTheme.colorScheme.outline,
+                            animationSpec = tween(220),
+                            label = "themeBorder_${option.label}"
                         )
+                        val contentTint by animateColorAsState(
+                            targetValue = if (selected) DuoGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                            animationSpec = tween(220),
+                            label = "themeTint_${option.label}"
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 76.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(bgColor)
+                                .border(2.dp, borderColor, RoundedCornerShape(16.dp))
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onThemeModeSelect(option.mode)
+                                }
+                                .padding(vertical = 12.dp, horizontal = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = option.icon,
+                                contentDescription = option.label,
+                                tint = contentTint,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = option.label,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold
+                                ),
+                                color = if (selected) DuoGreen else MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
@@ -268,21 +338,33 @@ fun SettingsScreen(
                 ) {
                     speedItems.forEach { (speedValue, label) ->
                         val isSelected = preferences.ttsSpeed == speedValue
+                        val bgColor by animateColorAsState(
+                            targetValue = if (isSelected) DuoSkyBlue.copy(alpha = 0.16f)
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            animationSpec = tween(220),
+                            label = "speedBg_$speedValue"
+                        )
+                        val borderColor by animateColorAsState(
+                            targetValue = if (isSelected) DuoSkyBlue else MaterialTheme.colorScheme.outline,
+                            animationSpec = tween(220),
+                            label = "speedBorder_$speedValue"
+                        )
+
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .defaultMinSize(minHeight = 56.dp)
+                                .defaultMinSize(minHeight = 58.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    if (isSelected) DuoSkyBlue.copy(alpha = 0.16f)
-                                    else MaterialTheme.colorScheme.surfaceVariant
-                                )
+                                .background(bgColor)
                                 .border(
                                     width = 2.dp,
-                                    color = if (isSelected) DuoSkyBlue else MaterialTheme.colorScheme.outline,
+                                    color = borderColor,
                                     shape = RoundedCornerShape(14.dp)
                                 )
-                                .clickable { onTtsSpeedSelect(speedValue) }
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onTtsSpeedSelect(speedValue)
+                                }
                                 .padding(vertical = 10.dp, horizontal = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -292,7 +374,7 @@ fun SettingsScreen(
                                     fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold
                                 ),
                                 color = if (isSelected) DuoSkyBlue else MaterialTheme.colorScheme.onSurface,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
@@ -305,7 +387,7 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.Rounded.Storage,
                         contentDescription = null,
-                        tint = DuoGreen
+                        tint = cacheColor
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
@@ -316,9 +398,6 @@ fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-
-                val ratio = (audioCacheBytes.toFloat() / AppConfig.MAX_AUDIO_CACHE_BYTES.toFloat())
-                    .coerceIn(0f, 1f)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -332,19 +411,19 @@ fun SettingsScreen(
                     Text(
                         text = "${formatMegabytes(audioCacheBytes)} / 50,00 MB",
                         style = MaterialTheme.typography.labelMedium,
-                        color = DuoGreen
+                        color = cacheColor
                     )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 LinearProgressIndicator(
-                    progress = { ratio },
+                    progress = { animatedCacheRatio },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(50)),
-                    color = DuoGreen,
+                    color = cacheColor,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
 
@@ -380,7 +459,41 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. Tentang Aplikasi (REQ-66)
+            // 5. Panduan Singkat & Tentang Aplikasi (REQ-66)
+            DuoCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onReplayOnboarding
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = DuoGold
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Lihat Ulang Panduan Awal",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Tampilkan kembali 3 slide pengenalan fitur TagalogGO",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             DuoCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { showAboutDialog = true }
@@ -407,6 +520,11 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
