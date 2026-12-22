@@ -1,5 +1,8 @@
 package com.example.tagaloggo.ui.history
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,13 +15,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.History
@@ -41,22 +44,39 @@ import androidx.compose.ui.unit.dp
 import com.example.tagaloggo.data.audio.AudioPlaybackUiState
 import com.example.tagaloggo.data.local.db.entity.TranslationHistoryEntity
 import com.example.tagaloggo.data.repository.BookmarkRepository
+import com.example.tagaloggo.ui.components.AnimatedBookmarkButton
 import com.example.tagaloggo.ui.components.ConfirmActionDialog
 import com.example.tagaloggo.ui.components.DuoCard
 import com.example.tagaloggo.ui.components.DuoSearchField
 import com.example.tagaloggo.ui.components.EmptyStateView
 import com.example.tagaloggo.ui.components.SpeakIconButton
 import com.example.tagaloggo.ui.theme.DuoCardinalRed
-import com.example.tagaloggo.ui.theme.DuoGold
 import com.example.tagaloggo.ui.theme.DuoSkyBlue
 import com.example.tagaloggo.util.AppConfig
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private fun formatHistoryTimestamp(epochMillis: Long): String {
-    val formatter = SimpleDateFormat("dd MMM, HH:mm", Locale.forLanguageTag("id-ID"))
-    return formatter.format(Date(epochMillis))
+private val ID_LOCALE: Locale = Locale.forLanguageTag("id-ID")
+
+private fun formatSmartTimestamp(epochMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {
+    val diff = nowMillis - epochMillis
+    if (diff in 0L until 60_000L) {
+        return "Baru saja"
+    }
+    val todayCal = Calendar.getInstance().apply { timeInMillis = nowMillis }
+    val itemCal = Calendar.getInstance().apply { timeInMillis = epochMillis }
+    val isSameDay = todayCal.get(Calendar.YEAR) == itemCal.get(Calendar.YEAR) &&
+        todayCal.get(Calendar.DAY_OF_YEAR) == itemCal.get(Calendar.DAY_OF_YEAR)
+
+    return if (isSameDay) {
+        val timeFmt = SimpleDateFormat("HH:mm", ID_LOCALE)
+        "Hari ini, ${timeFmt.format(Date(epochMillis))}"
+    } else {
+        val dateFmt = SimpleDateFormat("dd MMM, HH:mm", ID_LOCALE)
+        dateFmt.format(Date(epochMillis))
+    }
 }
 
 /**
@@ -93,23 +113,29 @@ fun HistoryScreen(
                 modifier = Modifier.weight(1f)
             )
 
-            if (items.isNotEmpty() || searchQuery.isNotBlank()) {
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(
-                    onClick = { showClearAllDialog = true },
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteSweep,
-                        contentDescription = "Hapus Semua Riwayat",
-                        tint = DuoCardinalRed
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Hapus",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = DuoCardinalRed
-                    )
+            AnimatedVisibility(
+                visible = items.isNotEmpty(),
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Row {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    TextButton(
+                        onClick = { showClearAllDialog = true },
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteSweep,
+                            contentDescription = "Hapus Semua Riwayat",
+                            tint = DuoCardinalRed
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Hapus",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = DuoCardinalRed
+                        )
+                    }
                 }
             }
         }
@@ -151,7 +177,8 @@ fun HistoryScreen(
                         onCardClick = { onReopenInTranslator(entry) },
                         onSpeakTarget = { onSpeakText(entry.translatedText, entry.targetLang) },
                         onToggleBookmark = { onToggleBookmark(entry) },
-                        onDeleteClick = { onDeleteSingle(entry) }
+                        onDeleteClick = { onDeleteSingle(entry) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
@@ -180,16 +207,20 @@ private fun HistoryItemCard(
     onCardClick: () -> Unit,
     onSpeakTarget: () -> Unit,
     onToggleBookmark: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val directionLabel = if (entry.sourceLang == AppConfig.LANG_INDONESIAN) {
         "\uD83C\uDDEE\uD83C\uDDE9 ID \u2192 \uD83C\uDDF5\uD83C\uDDED TL"
     } else {
         "\uD83C\uDDF5\uD83C\uDDED TL \u2192 \uD83C\uDDEE\uD83C\uDDE9 ID"
     }
+    val formattedTime = remember(entry.createdAt) {
+        formatSmartTimestamp(entry.createdAt)
+    }
 
     DuoCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         onClick = onCardClick
     ) {
         Row(
@@ -211,7 +242,7 @@ private fun HistoryItemCard(
             }
 
             Text(
-                text = formatHistoryTimestamp(entry.createdAt),
+                text = formattedTime,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -241,36 +272,47 @@ private fun HistoryItemCard(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SpeakIconButton(
-                text = entry.translatedText,
-                langCode = entry.targetLang,
-                playbackState = playbackState,
-                onToggleSpeak = onSpeakTarget
-            )
-
-            IconButton(
-                onClick = onToggleBookmark,
-                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                    contentDescription = if (isBookmarked) "Hapus dari Bookmark" else "Tambah ke Bookmark",
-                    tint = if (isBookmarked) DuoGold else MaterialTheme.colorScheme.onSurfaceVariant
+                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Ketuk untuk buka ulang",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                 )
             }
 
-            IconButton(
-                onClick = onDeleteClick,
-                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = "Hapus item riwayat",
-                    tint = DuoCardinalRed
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SpeakIconButton(
+                    text = entry.translatedText,
+                    langCode = entry.targetLang,
+                    playbackState = playbackState,
+                    onToggleSpeak = onSpeakTarget
                 )
+
+                AnimatedBookmarkButton(
+                    isBookmarked = isBookmarked,
+                    onToggle = onToggleBookmark
+                )
+
+                IconButton(
+                    onClick = onDeleteClick,
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = "Hapus item riwayat",
+                        tint = DuoCardinalRed
+                    )
+                }
             }
         }
     }
