@@ -1,7 +1,9 @@
 package com.example.tagaloggo
 
+import com.example.tagaloggo.data.local.preferences.UserPreferences
 import com.example.tagaloggo.data.repository.BookmarkRepository
 import com.example.tagaloggo.ui.theme.ThemeMode
+import com.example.tagaloggo.ui.translator.TranslatorUiState
 import com.example.tagaloggo.util.AppConfig
 import com.example.tagaloggo.util.HashUtils
 import com.example.tagaloggo.util.InputValidators
@@ -89,5 +91,52 @@ class TagalogGoBusinessRulesTest {
         val keyA = BookmarkRepository.pairKey(" Terima kasih ", " Maraming salamat po ")
         val keyB = BookmarkRepository.pairKey("Terima kasih", "Maraming salamat po")
         assertEquals(keyA, keyB)
+    }
+
+    @Test
+    fun translatorUiState_detectsStaleOrInProgressTranslation() {
+        val fresh = TranslatorUiState(
+            sourceLang = AppConfig.LANG_INDONESIAN,
+            targetLang = AppConfig.LANG_TAGALOG,
+            inputText = "  Selamat pagi!  ",
+            translatedText = "Magandang umaga po!",
+            translatedSourceText = "Selamat pagi!",
+            isTranslating = false
+        )
+        assertTrue(fresh.hasFreshTranslation)
+        assertEquals("Selamat pagi!", fresh.indonesianPairText)
+        assertEquals("Magandang umaga po!", fresh.tagalogPairText)
+
+        // Saat pengguna mulai mengetik teks baru sebelum hasil terbaru tiba, output lama dianggap usang
+        val stale = fresh.copy(inputText = "Selamat malam!")
+        assertFalse(stale.hasFreshTranslation)
+
+        val translating = fresh.copy(isTranslating = true)
+        assertFalse(translating.hasFreshTranslation)
+
+        val reverse = TranslatorUiState(
+            sourceLang = AppConfig.LANG_TAGALOG,
+            targetLang = AppConfig.LANG_INDONESIAN,
+            inputText = "Para po!",
+            translatedText = "Berhenti di sini, Pak!",
+            translatedSourceText = "Para po!",
+            isTranslating = false
+        )
+        assertTrue(reverse.hasFreshTranslation)
+        assertEquals("Berhenti di sini, Pak!", reverse.indonesianPairText)
+        assertEquals("Para po!", reverse.tagalogPairText)
+    }
+
+    @Test
+    fun businessRuleConstants_matchSrsV04Specifications() {
+        assertEquals(500, AppConfig.MAX_INPUT_CHARS)
+        assertEquals(500L, AppConfig.TRANSLATE_DEBOUNCE_MS)
+        assertEquals(2_000L, AppConfig.HISTORY_STABLE_DELAY_MS)
+        assertEquals(200, AppConfig.MAX_HISTORY_ENTRIES_PER_USER)
+        assertEquals(4_000L, AppConfig.HISTORY_UNDO_DURATION_MS)
+        assertEquals(50L * 1024L * 1024L, AppConfig.MAX_AUDIO_CACHE_BYTES)
+        assertEquals(5, AppConfig.MAX_FAILED_LOGIN_ATTEMPTS)
+        assertEquals(30, AppConfig.LOGIN_LOCKOUT_SECONDS)
+        assertEquals(listOf(0.75f, 1.0f, 1.25f), UserPreferences.SUPPORTED_TTS_SPEEDS)
     }
 }
