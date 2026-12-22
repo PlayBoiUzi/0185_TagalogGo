@@ -70,6 +70,15 @@ class PronunciationPlayerManager(
     private var exoPlayer: ExoPlayer? = null
     private var androidTts: TextToSpeech? = null
     private var isAndroidTtsReady: Boolean = false
+    private var activeMp3Request: ActiveMp3Playback? = null
+
+    private data class ActiveMp3Playback(
+        val text: String,
+        val language: String,
+        val cacheKey: String,
+        val speed: Float,
+        val file: File
+    )
 
     init {
         initAndroidTts()
@@ -83,22 +92,27 @@ class PronunciationPlayerManager(
                     override fun onStart(utteranceId: String?) = Unit
                     override fun onDone(utteranceId: String?) {
                         scope.launch {
-                            _uiState.value = _uiState.value.copy(
-                                activePlaybackKey = null,
-                                loadingPlaybackKey = null,
-                                usingOfflineFallback = false
-                            )
+                            // Cegah race condition jika pengguna cepat berpindah ke teks lain
+                            if (utteranceId == null || _uiState.value.activePlaybackKey == utteranceId) {
+                                _uiState.value = _uiState.value.copy(
+                                    activePlaybackKey = null,
+                                    loadingPlaybackKey = null,
+                                    usingOfflineFallback = false
+                                )
+                            }
                         }
                     }
 
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) {
                         scope.launch {
-                            _uiState.value = _uiState.value.copy(
-                                activePlaybackKey = null,
-                                loadingPlaybackKey = null,
-                                usingOfflineFallback = false
-                            )
+                            if (utteranceId == null || _uiState.value.activePlaybackKey == utteranceId) {
+                                _uiState.value = _uiState.value.copy(
+                                    activePlaybackKey = null,
+                                    loadingPlaybackKey = null,
+                                    usingOfflineFallback = false
+                                )
+                            }
                         }
                     }
                 })
@@ -113,6 +127,7 @@ class PronunciationPlayerManager(
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_ENDED) {
+                        activeMp3Request = null
                         _uiState.value = _uiState.value.copy(
                             activePlaybackKey = null,
                             loadingPlaybackKey = null,
@@ -122,11 +137,29 @@ class PronunciationPlayerManager(
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    _uiState.value = _uiState.value.copy(
-                        activePlaybackKey = null,
-                        loadingPlaybackKey = null,
-                        usingOfflineFallback = false
-                    )
+                    // Jika berkas MP3 cache korup, hapus dari cache lalu alihkan ke Android TTS luring
+                    val failed = activeMp3Request
+                    activeMp3Request = null
+                    if (failed != null) {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                failed.file.delete()
+                                cacheDao.deleteAudioCacheByKey(failed.cacheKey)
+                            }
+                            speakWithAndroidTtsFallback(
+                                text = failed.text,
+                                language = failed.language,
+                                key = failed.cacheKey,
+                                speed = failed.speed
+                            )
+                        }
+                    } else {
+                        _uiState.value = _uiState.value.copy(
+                            activePlaybackKey = null,
+                            loadingPlaybackKey = null,
+                            usingOfflineFallback = false
+                        )
+                    }
                 }
             })
             exoPlayer = this
@@ -172,7 +205,7 @@ class PronunciationPlayerManager(
             }
 
             if (cachedFile != null) {
-                playMp3File(cachedFile, key, speed)
+                playMp3File(cachedFile, cleanText, language, key, speed)
                 return@launch
             }
 
@@ -184,7 +217,7 @@ class PronunciationPlayerManager(
             }
 
             if (downloadedFile != null) {
-                playMp3File(downloadedFile, key, speed)
+                playMp3File(downloadedFile, cleanText, language, key, speed)
             } else {
                 // REQ-36..38 & BR-15: Pengalihan otomatis ke Android TextToSpeech luring
                 speakWithAndroidTtsFallback(cleanText, language, key, speed)
@@ -211,9 +244,17 @@ class PronunciationPlayerManager(
 
             if (!cacheDir.exists()) cacheDir.mkdirs()
             val targetFile = File(cacheDir, "$cacheKey.mp3")
-            FileOutputStream(targetFile).use { fos ->
+            val tempFile = File(cacheDir, "$cacheKey.mp3.tmp")
+            FileOutputStream(tempFile).use { fos ->
                 fos.write(bytes)
                 fos.flush()
+            }
+            if (targetFile.exists()) {
+                targetFile.delete()
+            }
+            if (!tempFile.renameTo(targetFile)) {
+                tempFile.copyTo(targetFile, overwrite = true)
+                tempFile.delete()
             }
 
             val now = System.currentTimeMillis()
@@ -246,7 +287,20 @@ class PronunciationPlayerManager(
         }
     }
 
-    private fun playMp3File(file: File, key: String, speed: Float) {
+    private fun playMp3File(
+        file: File,
+        text: String,
+        language: String,
+        key: String,
+        speed: Float
+    ) {
+        activeMp3Request = ActiveMp3Playback(
+            text = text,
+            language = language,
+            cacheKey = key,
+            speed = speed,
+            file = file
+        )
         val player = getOrCreateExoPlayer()
         player.stop()
         player.clearMediaItems()
@@ -320,6 +374,7 @@ class PronunciationPlayerManager(
     fun stopPlayback() {
         currentFetchJob?.cancel()
         currentFetchJob = null
+        activeMp3Request = null
         exoPlayer?.stop()
         androidTts?.stop()
         _uiState.value = AudioPlaybackUiState()

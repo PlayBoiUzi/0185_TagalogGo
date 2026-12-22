@@ -29,14 +29,20 @@ data class TranslatorUiState(
     val targetLang: String = AppConfig.LANG_TAGALOG,
     val inputText: String = "",
     val translatedText: String = "",
+    val translatedSourceText: String = "",
     val isTranslating: Boolean = false,
     val errorMessage: String? = null
 ) {
+    val hasFreshTranslation: Boolean
+        get() = translatedText.isNotBlank() &&
+            !isTranslating &&
+            translatedSourceText == inputText.trim()
+
     val indonesianPairText: String
-        get() = if (sourceLang == AppConfig.LANG_INDONESIAN) inputText.trim() else translatedText.trim()
+        get() = if (sourceLang == AppConfig.LANG_INDONESIAN) translatedSourceText else translatedText.trim()
 
     val tagalogPairText: String
-        get() = if (sourceLang == AppConfig.LANG_TAGALOG) inputText.trim() else translatedText.trim()
+        get() = if (sourceLang == AppConfig.LANG_TAGALOG) translatedSourceText else translatedText.trim()
 }
 
 /**
@@ -65,7 +71,11 @@ class TranslatorViewModel(
         authRepository.currentUser,
         _uiState
     ) { user, state ->
-        Triple(user?.uid, state.indonesianPairText, state.tagalogPairText)
+        if (!state.hasFreshTranslation) {
+            Triple(null, "", "")
+        } else {
+            Triple(user?.uid, state.indonesianPairText, state.tagalogPairText)
+        }
     }.flatMapLatest { (uid, indo, tl) ->
         if (uid.isNullOrBlank() || indo.isBlank() || tl.isBlank()) {
             flowOf(false)
@@ -91,6 +101,7 @@ class TranslatorViewModel(
                 it.copy(
                     inputText = capped,
                     translatedText = "",
+                    translatedSourceText = "",
                     isTranslating = false,
                     errorMessage = null
                 )
@@ -126,6 +137,7 @@ class TranslatorViewModel(
             it.copy(
                 inputText = "",
                 translatedText = "",
+                translatedSourceText = "",
                 isTranslating = false,
                 errorMessage = null
             )
@@ -172,6 +184,7 @@ class TranslatorViewModel(
                 targetLang = newTarget,
                 inputText = newInput,
                 translatedText = "",
+                translatedSourceText = "",
                 errorMessage = null
             )
         }
@@ -205,6 +218,7 @@ class TranslatorViewModel(
                 targetLang = finalTarget,
                 inputText = cappedText,
                 translatedText = "",
+                translatedSourceText = "",
                 errorMessage = null
             )
         }
@@ -222,20 +236,24 @@ class TranslatorViewModel(
         targetLang: String
     ) {
         _uiState.update { it.copy(isTranslating = true, errorMessage = null) }
-        when (val result = translationRepository.translate(textToTranslate, sourceLang, targetLang)) {
+        val cleanSource = textToTranslate.trim()
+        when (val result = translationRepository.translate(cleanSource, sourceLang, targetLang)) {
             is AppResult.Success -> {
                 _uiState.update {
                     it.copy(
                         translatedText = result.data,
+                        translatedSourceText = cleanSource,
                         isTranslating = false,
                         errorMessage = null
                     )
                 }
-                scheduleAutoHistorySave(textToTranslate, result.data, sourceLang, targetLang)
+                scheduleAutoHistorySave(cleanSource, result.data, sourceLang, targetLang)
             }
             is AppResult.Error -> {
                 _uiState.update {
                     it.copy(
+                        translatedText = "",
+                        translatedSourceText = "",
                         isTranslating = false,
                         errorMessage = result.error.userMessage
                     )
@@ -273,12 +291,12 @@ class TranslatorViewModel(
     fun notifyUserActionOnResult() {
         val state = _uiState.value
         val uid = authRepository.currentUser.value?.uid ?: return
-        if (state.inputText.isBlank() || state.translatedText.isBlank()) return
+        if (!state.hasFreshTranslation) return
         historyStabilityJob?.cancel()
         viewModelScope.launch {
             historyRepository.recordHistoryIfNotDuplicate(
                 userId = uid,
-                sourceText = state.inputText,
+                sourceText = state.translatedSourceText,
                 translatedText = state.translatedText,
                 sourceLang = state.sourceLang,
                 targetLang = state.targetLang
@@ -289,6 +307,7 @@ class TranslatorViewModel(
     fun toggleBookmarkCurrentResult(onFeedback: (Boolean) -> Unit) {
         val state = _uiState.value
         val uid = authRepository.currentUser.value?.uid ?: return
+        if (!state.hasFreshTranslation) return
         val indo = state.indonesianPairText
         val tl = state.tagalogPairText
         if (indo.isBlank() || tl.isBlank()) return

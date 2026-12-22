@@ -145,6 +145,13 @@ fun TagalogGoAppShell(
     val authUiState by authViewModel.uiState.collectAsStateWithLifecycle()
     var showRegisterScreen by rememberSaveable { mutableStateOf(false) }
 
+    // Pastikan kembali ke halaman Login (bukan Register) setelah pengguna logout
+    LaunchedEffect(currentUser?.uid) {
+        if (currentUser != null) {
+            showRegisterScreen = false
+        }
+    }
+
     when {
         isInitializing -> {
             Box(
@@ -195,6 +202,7 @@ fun TagalogGoAppShell(
 
         else -> {
             AuthenticatedMainScaffold(
+                userUid = currentUser?.uid.orEmpty(),
                 container = container,
                 preferences = preferences
             )
@@ -205,6 +213,7 @@ fun TagalogGoAppShell(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AuthenticatedMainScaffold(
+    userUid: String,
     container: AppContainer,
     preferences: UserPreferences
 ) {
@@ -259,7 +268,9 @@ private fun AuthenticatedMainScaffold(
         }
     }
 
+    // BR-07: Isolasi state ViewModel per akun (userUid) agar data tidak bocor saat berganti akun
     val translatorViewModel: TranslatorViewModel = viewModel(
+        key = "translator_$userUid",
         factory = TranslatorViewModel.factory(
             authRepository = container.authRepository,
             translationRepository = container.translationRepository,
@@ -268,6 +279,7 @@ private fun AuthenticatedMainScaffold(
         )
     )
     val phrasebookViewModel: PhrasebookViewModel = viewModel(
+        key = "phrasebook_$userUid",
         factory = PhrasebookViewModel.factory(
             authRepository = container.authRepository,
             phrasebookRepository = container.phrasebookRepository,
@@ -275,6 +287,7 @@ private fun AuthenticatedMainScaffold(
         )
     )
     val historyViewModel: HistoryViewModel = viewModel(
+        key = "history_$userUid",
         factory = HistoryViewModel.factory(
             authRepository = container.authRepository,
             historyRepository = container.historyRepository,
@@ -282,12 +295,14 @@ private fun AuthenticatedMainScaffold(
         )
     )
     val bookmarkViewModel: BookmarkViewModel = viewModel(
+        key = "bookmark_$userUid",
         factory = BookmarkViewModel.factory(
             authRepository = container.authRepository,
             bookmarkRepository = container.bookmarkRepository
         )
     )
     val settingsViewModel: SettingsViewModel = viewModel(
+        key = "settings_$userUid",
         factory = SettingsViewModel.factory(
             authRepository = container.authRepository,
             preferencesDataStore = container.preferencesDataStore,
